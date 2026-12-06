@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tagwerk</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a84ff"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f3f0;--fg:#1d1d1f;--mut:#86868b;--line:#e8e6e1;--card:#fff;--ac:#0a84ff}
+:root[data-t=dark]{--bg:#0e0e10;--fg:#f5f5f7;--mut:#8e8e93;--line:#2a2a2d;--card:#1c1c1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#main{flex:1;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 90px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:-.03em;font-weight:700}h3{margin:22px 4px 8px;font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+small,.m{color:var(--mut)}
+#nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--bg);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+#nav a{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);padding:4px 10px;gap:2px}#nav a span{font-size:20px}#nav a.on{color:var(--ac)}
+button,input,select,textarea{font:inherit;color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+button.on,.pr{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{display:flex;gap:6px;align-items:center;margin:10px 0;flex-wrap:wrap}.sp{flex:1}
+.row{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}.row span{flex:1}
+.ck{width:24px;height:24px;border-radius:50%;border:1.8px solid var(--mut);flex:none;transition:.25s}
+.ck.d{background:var(--ac);border-color:var(--ac);box-shadow:inset 0 0 0 4px var(--bg);animation:pop .3s}@keyframes pop{50%{transform:scale(1.3)}}
+.mo{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+.mo div{padding:8px 0;border-radius:10px;font-size:15px}.mo .x{opacity:.35}.mo .td{color:var(--ac);font-weight:700}.mo .sel{background:var(--ac);color:#fff}
+.mo i{display:block;width:5px;height:5px;border-radius:50%;background:var(--ac);margin:1px auto -6px}.mo .sel i{background:#fff}
+.hb{display:inline-block;width:34px;height:34px;border-radius:9px;background:var(--line);margin:2px;text-align:center;line-height:34px;font-size:11px}.hb.on{background:var(--ac);color:#fff}
+.mod{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;z-index:9}
+.mod form,.mod>div{background:var(--card);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-height:90dvh;overflow:auto}
+label{display:block;margin:10px 0;font-size:12px;color:var(--mut)}label input:not([type=checkbox]),label select,label textarea{display:block;width:100%;margin-top:3px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.rm{margin-right:auto;color:#d33}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:28px;padding:0;box-shadow:0 6px 20px #0003}
+#ed{min-height:50vh;outline:0;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+
+.grp{background:var(--card);border-radius:16px;padding:2px 16px;box-shadow:0 1px 2px #0000000d}.grp .row:last-child{border:0}.grp p{margin:14px 0}
+a,button,.row,.mo div,.hb,.ck{transition:transform .15s,background .2s,opacity .2s,color .2s}
+button:active,.row:active,#nav a:active,.mo div:active,.hb:active{transform:scale(.95)}.row:active{opacity:.6}
+#nav a.on span{transform:translateY(-2px) scale(1.18)}
+#main.a>*{animation:in .32s cubic-bezier(.2,.8,.2,1) both}#main.a>*:nth-child(2){animation-delay:.04s}#main.a>*:nth-child(3){animation-delay:.08s}#main.a>*:nth-child(n+4){animation-delay:.12s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.mod{animation:fd .2s}.mod form,.mod>div{animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}
+.fab{transition:transform .2s}.fab:active{transform:scale(.88) rotate(90deg)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="main"></main><button class="fab pr" onclick="fab()">+</button><nav id="nav"></nav><div id="toast"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),uid=()=>crypto.randomUUID(),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},mon=d=>addD(d,-((d.getDay()+6)%7));
+const ST=['events','tasks','habits','goals','notes'];
+let db,D={events:[],tasks:[],habits:[],goals:[],notes:[]},C={theme:'system',accent:'#0a84ff',h24:true,last:null,page:'today',day:iso(new Date()),mo:new Date(),tf:'today',note:null};
+const fmt=t=>{if(C.h24)return t;const[h,m]=t.split(':');return(h%12||12)+':'+m+(h<12?'a':'p')};
+const req=r=>new Promise((x,j)=>{r.onsuccess=()=>x(r.result);r.onerror=j}),tx=(s,m)=>db.transaction(s,m).objectStore(s);
+const put=(s,o)=>tx(s,'readwrite').put(o),del=(s,id)=>tx(s,'readwrite').delete(id),find=(s,id)=>D[s].find(x=>x.id==id);
+const saveC=()=>put('kv',{id:'cfg',theme:C.theme,accent:C.accent,h24:C.h24,last:C.last});
+const sv=(s,o)=>{o.id||=uid();const a=D[s],i=a.findIndex(x=>x.id==o.id);i<0?a.push(o):a[i]=o;put(s,o)};
+const rm=(s,id)=>{D[s]=D[s].filter(x=>x.id!=id);del(s,id)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2000)};
+const evs=ds=>D.events.filter(e=>e.date==ds).sort((a,b)=>(a.allDay?'':a.start)>(b.allDay?'':b.start)?1:-1);
+function form(title,fs,o,save,rem){o={...o};const m=document.createElement('div');m.className='mod';
+ m.innerHTML=`<form><b>${title}</b>${fs.map(([k,l,t,op])=>`<label>${l}${t=='area'?`<textarea name=${k} rows=3>${esc(o[k])}</textarea>`:t=='sel'?`<select name=${k}>${op.map(v=>`<option ${o[k]==v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:t=='chk'?` <input type=checkbox name=${k} ${o[k]?'checked':''}>`:`<input name=${k} type=${t} value="${esc(o[k])}" ${k=='title'||k=='name'?'required':''}>`}</label>`).join('')}<div class=btns>${rem?'<button type=button class=rm>Delete</button>':''}<button type=button class=x>Cancel</button><button class=pr>Save</button></div></form>`;
+ const f=$('form',m);m.onclick=e=>{if(e.target==m)m.remove()};$('.x',m).onclick=()=>m.remove();
+ if(rem)$('.rm',m).onclick=()=>{rem();m.remove();render()};
+ f.onsubmit=e=>{e.preventDefault();fs.forEach(([k,,t])=>{const el=f.elements[k];o[k]=t=='chk'?el.checked:el.value});const er=save(o);if(er)return toast(er);m.remove();render()};document.body.append(m)}
+const EF=[['title','Title','text'],['date','Date','date'],['start','Start','time'],['end','End','time'],['allDay','All day','chk'],['cal','Calendar','sel',['Personal','Work','Fitness','Family']],['loc','Location','text'],['rem','Reminder (min before)','sel',['none','5','10','30','60']],['desc','Notes','area']];
+const saveE=e=>{if(!e.allDay&&e.end<=e.start)return'End must be after start';sv('events',e)};
+const nE=(date=C.day)=>form('New event',EF,{date,start:'09:00',end:'10:00',cal:'Personal',rem:'10'},saveE),eE=id=>form('Edit event',EF,find('events',id),saveE,()=>rm('events',id));
+const TF=[['title','Title','text'],['due','Due date','date'],['pri','Priority','sel',['Low','Medium','High']],['tag','Tag','text'],['desc','Notes','area']];
+const nT=(due='')=>form('New task',TF,{due,pri:'Medium',goal:'—'},o=>sv('tasks',o)),eT=id=>form('Edit task',TF,find('tasks',id),o=>sv('tasks',o),()=>rm('tasks',id));
+const nH=()=>form('New habit',[['name','Name','text']],{days:{}},o=>sv('habits',o)),eH=id=>form('Edit habit',[['name','Name','text']],find('habits',id),o=>sv('habits',o),()=>rm('habits',id));
+const tog=(id,el)=>{const t=find('tasks',id);t.done=!t.done;put('tasks',t);el.classList.toggle('d');setTimeout(render,300)};
+const hab=(id,d)=>{const h=find('habits',id);h.days[d]?delete h.days[d]:h.days[d]=1;put('habits',h);render()};
+const streak=h=>{let n=0,d=new Date();if(!h.days[iso(d)])d=addD(d,-1);while(h.days[iso(d)]){n++;d=addD(d,-1)}return n};
+const addNote=()=>{const n={title:'Untitled',body:'',upd:Date.now()};sv('notes',n);C.note=n.id;go('notes')};
+let nt;const nsave=()=>{const n=find('notes',C.note);n.title=$('#nt').value||'Untitled';n.body=$('#ed').innerHTML;n.upd=Date.now();clearTimeout(nt);nt=setTimeout(()=>put('notes',n),300)};
+const go=p=>{C.page=p;render();const m=$('#main');m.scrollTop=0;m.classList.remove('a');void m.offsetWidth;m.classList.add('a')};
+const fab=()=>{const f={tasks:()=>nT(C.tf=='today'?iso(new Date()):''),cal:()=>nE(),habits:nH,notes:addNote}[C.page];f?f():menu()};
+const menu=()=>{const m=document.createElement('div');m.className='mod';m.innerHTML='<div><div class=bar style="flex-direction:column;align-items:stretch"><button>New event</button><button>New task</button><button>New note</button><button>New habit</button></div></div>';m.onclick=e=>{if(e.target==m)m.remove()};[()=>nE(),()=>nT(C.page=='tasks'?'':iso(new Date())),addNote,nH].forEach((f,i)=>$$(m)[i].onclick=()=>{m.remove();f()});document.body.append(m)};
+const $$=m=>m.querySelectorAll('button');
+const trow=x=>`<div class=row><i class="ck ${x.done?'d':''}" onclick="tog('${x.id}',this)"></i><span onclick="eT('${x.id}')">${esc(x.title)}<br><small>${x.due||''}${x.tag?' #'+esc(x.tag):''}${x.pri=='High'?' ❗':''}</small></span></div>`;
+const erow=e=>`<div class=row onclick="eE('${e.id}')"><small style="width:46px">${e.allDay?'all day':fmt(e.start)}</small><span>${esc(e.title)}</span></div>`;
+const V={
+today(){const t=iso(new Date()),n=new Date().getHours(),ts=D.tasks.filter(x=>!x.done&&x.due&&x.due<=t);
+ return`<h1>${n<12?'Good morning':n<18?'Good afternoon':'Good evening'}</h1><small>${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</small><h3>Schedule</h3><div class=grp>${evs(t).map(erow).join('')||'<p class=m>Nothing scheduled.</p>'}</div><h3>Tasks</h3><div class=grp>${ts.map(trow).join('')||'<p class=m>All clear.</p>'}</div><h3>Habits</h3><div class=grp>${D.habits.map(h=>`<div class=row><i class="ck ${h.days[t]?'d':''}" onclick="hab('${h.id}','${t}')"></i><span>${esc(h.name)}</span><small>🔥 ${streak(h)}</small></div>`).join('')||'<p class=m>No habits yet.</p>'}</div>`},
+cal(){const m=C.mo,s=mon(new Date(m.getFullYear(),m.getMonth(),1)),t=iso(new Date());
+ return`<div class=bar><button onclick="C.mo=new Date(C.mo.getFullYear(),C.mo.getMonth()-1,1);render()">‹</button><b class=sp style="text-align:center">${m.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button onclick="C.mo=new Date(C.mo.getFullYear(),C.mo.getMonth()+1,1);render()">›</button></div><div class=mo>${'MTWTFSS'.split('').map(x=>`<small>${x}</small>`).join('')}${[...Array(42)].map((_,i)=>{const d=addD(s,i),k=iso(d),has=evs(k).length||D.tasks.some(x=>x.due==k&&!x.done);return`<div class="${d.getMonth()!=m.getMonth()?'x':''} ${k==t?'td':''} ${k==C.day?'sel':''}" onclick="C.day='${k}';render()">${d.getDate()}${has?'<i></i>':''}</div>`}).join('')}</div>
+ <h3>${new Date(C.day+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h3><div class=grp>${evs(C.day).map(erow).join('')}${D.tasks.filter(x=>x.due==C.day&&!x.done).map(trow).join('')||''}${evs(C.day).length+D.tasks.filter(x=>x.due==C.day&&!x.done).length?'':'<p class=m>Nothing on this day.</p>'}</div>`},
+tasks(){const t=iso(new Date()),F={today:x=>!x.done&&x.due&&x.due<=t,all:x=>!x.done,done:x=>x.done};
+ return`<h1>Tasks</h1><div class=bar>${[['today','Today'],['all','All'],['done','Done']].map(([k,l])=>`<button class="${C.tf==k?'on':''}" onclick="C.tf='${k}';render()">${l}</button>`).join('')}</div><div class=grp>${D.tasks.filter(F[C.tf]).sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1).map(trow).join('')||'<p class=m>Nothing here.</p>'}</div>`},
+habits(){const t=new Date();return`<h1>Habits</h1>${D.habits.map(h=>`<h3 onclick="eH('${h.id}')">${esc(h.name)} · 🔥 ${streak(h)}</h3><div class=grp style="padding:8px 12px">${[...Array(7)].map((_,i)=>{const d=addD(t,i-6),k=iso(d);return`<span class="hb ${h.days[k]?'on':''}" onclick="hab('${h.id}','${k}')">${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span>`}).join('')}</div>`).join('')||'<p class=m>Tap + to add your first habit.</p>'}`},
+notes(){const n=find('notes',C.note);if(n)return`<div class=bar><button onclick="C.note=null;render()">‹ Notes</button><span class=sp></span><button class=rm onclick="rm('notes','${n.id}');C.note=null;render()">Delete</button></div><input id=nt style="width:100%;font-size:20px;font-weight:600;border:0;padding:4px 0;background:none" value="${esc(n.title)}" oninput="nsave()"><div id=ed contenteditable oninput="nsave()" onpaste="event.preventDefault();document.execCommand('insertText',false,event.clipboardData.getData('text/plain'))">${n.body}</div>`;
+ return`<h1>Notes</h1><div class=grp>${[...D.notes].sort((a,b)=>b.upd-a.upd).map(n=>`<div class=row onclick="C.note='${n.id}';render()"><span>${esc(n.title)}</span></div>`).join('')||'<p class=m>No notes yet.</p>'}</div>`},
+more(){return`<h1>Settings</h1><label>Theme<select onchange="C.theme=this.value;saveC();render()">${['system','light','dark'].map(x=>`<option ${C.theme==x?'selected':''}>${x}</option>`)}</select></label><label>24-hour time <input type=checkbox ${C.h24?'checked':''} onchange="C.h24=this.checked;saveC();render()"></label><h3>Backup</h3><p class=m>Last backup: ${C.last?new Date(C.last).toLocaleString():'never'}. Everything stays on this device. Backups work with the desktop version too.</p><div class=bar><button class=pr onclick="expJ()">Download backup</button><button onclick="$('#imp').click()">Import backup</button></div><input id=imp type=file accept=.json hidden onchange="impJ(this.files[0])"><p class=m>Data is stored in this browser (IndexedDB) and is lost if you clear site data.</p>`}};
+const expJ=()=>{C.last=Date.now();saveC();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:D})],{type:'application/json'}));a.download='tagwerk-backup-'+iso(new Date())+'.json';a.click();render()};
+const impJ=async f=>{try{const j=JSON.parse(await f.text());let n=0;ST.forEach(s=>(j.data[s]||[]).forEach(o=>{if(o.id){sv(s,o);n++}}));render();toast(n+' items imported')}catch{toast('Not a valid backup')}};
+const PG=[['today','⌂','Today'],['cal','▦','Calendar'],['tasks','✓','Tasks'],['habits','↻','Habits'],['notes','✎','Notes'],['more','⚙','Settings']];
+function render(){const dk=C.theme=='dark'||(C.theme=='system'&&matchMedia('(prefers-color-scheme:dark)').matches),r=document.documentElement;r.dataset.t=dk?'dark':'light';r.style.setProperty('--ac',C.accent);
+ $('#nav').innerHTML=PG.map(([k,i,l])=>`<a class="${C.page==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</a>`).join('');const y=$('#main').scrollTop;$('#main').innerHTML=V[C.page]();$('#main').scrollTop=y}
+(async()=>{db=await new Promise((r,j)=>{const q=indexedDB.open('tagwerk',1);q.onupgradeneeded=()=>[...ST,'kv'].forEach(s=>q.result.createObjectStore(s,{keyPath:'id'}));q.onsuccess=()=>r(q.result);q.onerror=j});
+ for(const s of ST)D[s]=await req(tx(s).getAll());Object.assign(C,await req(tx('kv').get('cfg'))||{});navigator.storage?.persist?.();matchMedia('(prefers-color-scheme:dark)').onchange=render;render()})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
