@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tagwerk</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a84ff"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Tagwerk</title><link rel="manifest" href="manifest.webmanifest"><meta id="tc" name="theme-color" content="#0e0e10"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f4f3f0;--fg:#1d1d1f;--mut:#86868b;--line:#e8e6e1;--card:#fff;--ac:#0a84ff}
 :root[data-t=dark]{--bg:#0e0e10;--fg:#f5f5f7;--mut:#8e8e93;--line:#2a2a2d;--card:#1c1c1e}
@@ -93,7 +93,7 @@ more(){return`<h1>Settings</h1><label>Theme<select onchange="C.theme=this.value;
 const expJ=()=>{C.last=Date.now();saveC();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:D})],{type:'application/json'}));a.download='tagwerk-backup-'+iso(new Date())+'.json';a.click();render()};
 const impJ=async f=>{try{const j=JSON.parse(await f.text());let n=0;ST.forEach(s=>(j.data[s]||[]).forEach(o=>{if(o.id){sv(s,o);n++}}));render();toast(n+' items imported')}catch{toast('Not a valid backup')}};
 const PG=[['today','⌂','Today'],['cal','▦','Calendar'],['tasks','✓','Tasks'],['habits','↻','Habits'],['notes','✎','Notes'],['more','⚙','Settings']];
-function render(){const dk=C.theme=='dark'||(C.theme=='system'&&matchMedia('(prefers-color-scheme:dark)').matches),r=document.documentElement;r.dataset.t=dk?'dark':'light';r.style.setProperty('--ac',C.accent);
+function render(){const dk=C.theme=='dark'||(C.theme=='system'&&matchMedia('(prefers-color-scheme:dark)').matches),r=document.documentElement;r.dataset.t=dk?'dark':'light';$('#tc').content=dk?'#0e0e10':'#f4f3f0';r.style.setProperty('--ac',C.accent);
  $('#nav').innerHTML=PG.map(([k,i,l])=>`<a class="${C.page==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</a>`).join('');const y=$('#main').scrollTop;$('#main').innerHTML=V[C.page]();$('#main').scrollTop=y}
 (async()=>{db=await new Promise((r,j)=>{const q=indexedDB.open('tagwerk',1);q.onupgradeneeded=()=>[...ST,'kv'].forEach(s=>q.result.createObjectStore(s,{keyPath:'id'}));q.onsuccess=()=>r(q.result);q.onerror=j});
  for(const s of ST)D[s]=await req(tx(s).getAll());Object.assign(C,await req(tx('kv').get('cfg'))||{});navigator.storage?.persist?.();matchMedia('(prefers-color-scheme:dark)').onchange=render;render()})();
